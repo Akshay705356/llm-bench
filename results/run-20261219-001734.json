@@ -1,0 +1,49 @@
+{
+  "setup": {
+    "url": "http://localhost:11434",
+    "api": "ollama",
+    "model": "llama3.2:1b",
+    "prompt_file": "prompts/long.txt",
+    "max_tokens": 128,
+    "concurrency": "1",
+    "requests": 3,
+    "warmup": 1,
+    "hardware": "laptop 16GB CPU"
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 3,
+      "errors": 0,
+      "wall_s": 3.23,
+      "system_tok_s": 20.44,
+      "ttft_p50_ms": 77,
+      "ttft_p95_ms": 91,
+      "tpot_p50_ms": 43.9,
+      "tpot_p95_ms": 50.0,
+      "raw": [
+        {
+          "ttft": 0.09067649999633431,
+          "tpot": 0.050018304762142224,
+          "e2e": 1.1906015999848023,
+          "tokens": 22,
+          "error": null
+        },
+        {
+          "ttft": 0.0770083999959752,
+          "tpot": 0.04252314285951711,
+          "e2e": 1.0122117000282742,
+          "tokens": 22,
+          "error": null
+        },
+        {
+          "ttft": 0.05930870003066957,
+          "tpot": 0.04387561428371728,
+          "e2e": 1.0243477000040002,
+          "tokens": 22,
+          "error": null
+        }
+      ]
+    }
+  ]
+}
