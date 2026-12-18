@@ -46,6 +46,8 @@ def got_token(args, line):
 
 
 def one_request(args, prompt, out):
+    if args.unique_prompt:   # new prefix every request ➜ server's prefix/KV cache can't reuse old work
+        prompt = f"[request {time.time_ns()}]\n" + prompt
     t0 = time.perf_counter()
     stamps = []
     try:
@@ -113,6 +115,8 @@ def main():
                     help="one level or a list, e.g. 1,2,4")
     ap.add_argument("--requests", type=int, default=8, help="requests per level")
     ap.add_argument("--warmup", type=int, default=1, help="requests not counted")
+    ap.add_argument("--unique-prompt", action="store_true",
+                    help="add a unique prefix to each prompt so prefix caching can't hide prefill")
     ap.add_argument("--hardware", default="unknown", help="e.g. 'laptop i5 16GB CPU'")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()

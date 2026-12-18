@@ -12,6 +12,7 @@ python3 vram_calc.py --model 8B --dtype fp16 --ctx 8192 --users 10 --gpu L4
 make bench MODEL=llama3.2:1b CONC=1,2,4 HW="my laptop, CPU only"
 make bench API=openai URL=http://localhost:8000 MODEL=<name>   # vLLM / llama.cpp
 ```
+Add `--unique-prompt` so the server's prefix cache can't hide prefill time (otherwise repeated identical prompts show a tiny TTFT).
 Every run saves raw per-request data + setup to `results/run-<time>.json`.
 
 ## Results (Colab CPU, 2 vCPU, llama3.2:1b Q4, Ollama default)
