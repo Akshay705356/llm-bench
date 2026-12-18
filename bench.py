@@ -85,13 +85,19 @@ def run_level(args, prompt, conc):
         t.join()
     wall = time.perf_counter() - t0
     ok = [r for r in rows if not r["error"]]
-    ms = lambda key, p: pct([r[key] * 1000 for r in ok], p)
+    if len(ok) < len(rows):
+        first_err = next(r["error"] for r in rows if r["error"])
+        print(f"  ! {len(rows) - len(ok)} request(s) failed, first error: {first_err}")
+
+    def ms(key, p, nd=0):
+        v = pct([r[key] * 1000 for r in ok], p)
+        return None if math.isnan(v) else round(v, nd or None)
     return {
         "concurrency": conc, "requests": len(rows), "errors": len(rows) - len(ok),
         "wall_s": round(wall, 2),
         "system_tok_s": round(sum(r["tokens"] for r in ok) / wall, 2),
-        "ttft_p50_ms": round(ms("ttft", 50)), "ttft_p95_ms": round(ms("ttft", 95)),
-        "tpot_p50_ms": round(ms("tpot", 50), 1), "tpot_p95_ms": round(ms("tpot", 95), 1),
+        "ttft_p50_ms": ms("ttft", 50), "ttft_p95_ms": ms("ttft", 95),
+        "tpot_p50_ms": ms("tpot", 50, 1), "tpot_p95_ms": ms("tpot", 95, 1),
         "raw": rows,
     }
 
@@ -114,15 +120,20 @@ def main():
     prompt = open(args.prompt_file).read()
     print(f"warm-up: {args.warmup} request(s), not counted")
     for _ in range(args.warmup):
-        one_request(args, prompt, [])
+        w = []
+        one_request(args, prompt, w)
+        if w[0]["error"]:
+            print(f"  ! warm-up failed: {w[0]['error']}")
+            print(f"    Is the server running at {args.url} and is model '{args.model}' pulled?")
 
     levels = []
     print(f"\n{'conc':>4} | {'TTFT p50':>9} | {'TTFT p95':>9} | {'TPOT p50':>9} | {'tok/s':>6} | err")
     for c in [int(x) for x in args.concurrency.split(",")]:
         r = run_level(args, prompt, c)
         levels.append(r)
-        print(f"{c:>4} | {r['ttft_p50_ms']:>7} ms | {r['ttft_p95_ms']:>7} ms | "
-              f"{r['tpot_p50_ms']:>6} ms | {r['system_tok_s']:>6} | {r['errors']}")
+        f = lambda v: "-" if v is None else v
+        print(f"{c:>4} | {f(r['ttft_p50_ms']):>7} ms | {f(r['ttft_p95_ms']):>7} ms | "
+              f"{f(r['tpot_p50_ms']):>6} ms | {r['system_tok_s']:>6} | {r['errors']}")
 
     out = args.out or f"results/run-{datetime.now():%Y%m%d-%H%M%S}.json"
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
