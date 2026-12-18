@@ -1,0 +1,1 @@
+Explain Kubernetes to a beginner in 5 simple points.
